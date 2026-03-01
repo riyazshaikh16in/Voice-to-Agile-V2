@@ -1,0 +1,26 @@
+{
+  "hospital_management": {
+    "raw_input": "Build a hospital management system for patient care.\nFeatures: Patient registration, appointment scheduling,\nmedical records, prescriptions, billing.\nUsers: Admins, doctors, nurses, patients.\nRequirements: HIPAA compliant, SOC2 certified, 24/7 uptime.",
+    "input_type": "text",
+    "expected_domain": "Hospital Management",
+    "expected_entities": ["Patient", "Doctor", "Appointment", "Medical Record", "Prescription"],
+    "expected_personas": ["Admin", "Doctor", "Nurse", "Patient"],
+    "expected_compliance": ["HIPAA", "SOC2"]
+  },
+  "ecommerce": {
+    "raw_input": "Create an e-commerce platform for selling books online.\nCore features:\n- Book catalog with search and filters\n- Shopping cart and checkout\n- User accounts and order history\n- Inventory management\n- Payment processing (Stripe)\nUsers: Customers, store admins, warehouse staff.\nRequirements: PCI DSS compliant, GDPR compliant for EU customers.",
+    "input_type": "text",
+    "expected_domain": "E-Commerce",
+    "expected_entities": ["Book", "Order", "Cart", "User", "Payment"],
+    "expected_personas": ["Customer", "Store Admin", "Warehouse Staff"],
+    "expected_compliance": ["PCI DSS", "GDPR"]
+  },
+  "minimal": {
+    "raw_input": "Build a simple todo app.",
+    "input_type": "text",
+    "expected_domain": "Task Management",
+    "expected_entities": ["Task"],
+    "expected_personas": ["User"],
+    "expected_compliance": []
+  }
+}

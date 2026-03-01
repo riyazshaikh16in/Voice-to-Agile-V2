@@ -1,0 +1,55 @@
+{
+  "session_id": "fixture-state-001",
+  "schema_version": "2.1",
+  "raw_input": "Build a hospital management system for patient care.\nFeatures: Patient registration, appointment scheduling,\nmedical records, prescriptions, billing.\nUsers: Admins, doctors, nurses, patients.\nRequirements: HIPAA compliant, SOC2 certified, 24/7 uptime.",
+  "input_type": "text",
+  "problem_brief": {
+    "domain_name": "Hospital Management System",
+    "business_entities": ["Patient", "Doctor", "Appointment", "Medical Record", "Prescription"],
+    "user_personas": ["Hospital Admin", "Doctor", "Nurse", "Patient"],
+    "functional_areas": ["Patient Registration", "Appointment Scheduling", "Medical Records", "Prescriptions", "Billing"],
+    "constraints": ["24/7 uptime", "Integration with existing EMR"],
+    "compliance_hints": ["HIPAA", "SOC2"]
+  },
+  "enriched_context": {
+    "problem_brief": {
+      "domain_name": "Hospital Management System",
+      "business_entities": ["Patient", "Doctor", "Appointment", "Medical Record", "Prescription"],
+      "user_personas": ["Hospital Admin", "Doctor", "Nurse", "Patient"],
+      "functional_areas": ["Patient Registration", "Appointment Scheduling", "Medical Records", "Prescriptions", "Billing"],
+      "constraints": ["24/7 uptime", "Integration with existing EMR"],
+      "compliance_hints": ["HIPAA", "SOC2"]
+    },
+    "retrieved_chunks": [
+      {
+        "content": "HIPAA 164.312(a)(1) requires access controls for ePHI systems.",
+        "source": "hipaa_controls.md",
+        "relevance_score": 0.92,
+        "metadata": {"chunk_index": 0}
+      },
+      {
+        "content": "SOC2 CC6.1 requires logical access security for information assets.",
+        "source": "soc2_controls.md",
+        "relevance_score": 0.87,
+        "metadata": {"chunk_index": 0}
+      }
+    ],
+    "domain_patterns": ["healthcare-compliance", "role-based-access"]
+  },
+  "clarification_questions": [],
+  "gate_1_approved": false,
+  "gate_2_approved": false,
+  "gate_3_approved": false,
+  "user_answers": {},
+  "backlog_skeleton": null,
+  "expanded_stories": [],
+  "compliance_mappings": [],
+  "dependency_graph": null,
+  "current_stage": "rag_retrieval",
+  "stage_timings": {
+    "intake": 1.5,
+    "rag_retrieval": 2.1
+  },
+  "errors": [],
+  "warnings": []
+}

@@ -1,0 +1,42 @@
+# Voice-to-Agile MVP .gitignore
+
+# Environment
+.env
+.env.local
+.env.*.local
+venv/
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Data (generated at runtime)
+data/voice_to_agile.db
+data/chroma_db/
+data/eval_reports/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Testing
+.coverage
+htmlcov/
+.pytest_cache/
+
+# Streamlit
+.streamlit/secrets.toml
+
+# Build
+dist/
+build/
+*.egg-info/
+data/chroma_db/
+__pycache__/
