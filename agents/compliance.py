@@ -167,17 +167,23 @@ def run(state: AgentState) -> AgentState:
             temperature=COMPLIANCE_TEMPERATURE,
         ).bind(response_format={"type": "json_object"})
 
+        # Use a simple system prompt without JSON examples (avoids brace escaping issues)
         prompt = ChatPromptTemplate.from_messages([
-            ("system", prompt_text.replace("{", "{{").replace("}", "}}")),
-            ("human", """Map these stories to {framework} controls:
+            ("system", "You are an expert compliance analyst. Map user stories to regulatory framework controls. Return valid JSON only."),
+            ("human", """Map these user stories to {framework} compliance controls.
 
 STORIES:
 {stories}
 
-AVAILABLE CONTROLS:
+AVAILABLE {framework} CONTROLS:
 {controls}
 
-Return JSON with mappings for controls that have full or partial coverage."""),
+For each control that has coverage from the stories above, provide a mapping.
+
+Return ONLY valid JSON with root key "mappings" containing an array.
+Each mapping object must have: control_id, control_name, coverage_level (full or partial), linked_story_ids (array of US-XXX), rationale.
+Skip controls with no coverage. Map as many controls as the stories realistically cover.
+Example: {{"mappings": [{{"control_id": "CC6.1", "control_name": "Access Controls", "coverage_level": "full", "linked_story_ids": ["US-001", "US-004"], "rationale": "These stories implement RBAC and MFA."}}]}}"""),
         ])
 
         chain = prompt | llm
@@ -216,27 +222,52 @@ Return JSON with mappings for controls that have full or partial coverage."""),
                 })
 
                 data = json.loads(response.content)
-                for m_data in data.get("mappings", []):
-                    coverage = m_data.get("coverage_level", "none")
+                print(f"Compliance: {fw_upper} raw response keys: {list(data.keys())}")
+
+                # Handle multiple possible response key names from LLM
+                mapping_list = (
+                    data.get("mappings")
+                    or data.get("compliance_mappings")
+                    or data.get("controls")
+                    or data.get("results")
+                    or data.get("control_mappings")
+                    or []
+                )
+
+                # If response is a single mapping dict instead of a list
+                if isinstance(mapping_list, dict):
+                    mapping_list = [mapping_list]
+
+                framework_count = 0
+                for m_data in mapping_list:
+                    coverage = m_data.get("coverage_level", m_data.get("coverage", "partial"))
                     if coverage not in ("full", "partial", "none"):
                         coverage = "partial"
                     if coverage == "none":
                         continue
 
+                    control_id = m_data.get("control_id", m_data.get("id", ""))
+                    control_name = m_data.get("control_name", m_data.get("name", ""))
+                    linked_ids = m_data.get("linked_story_ids", m_data.get("story_ids", m_data.get("stories", [])))
+                    if isinstance(linked_ids, str):
+                        linked_ids = [s.strip() for s in linked_ids.split(",")]
+
                     mapping = ComplianceMapping(
-                        control_id=m_data.get("control_id", ""),
-                        control_name=m_data.get("control_name", ""),
+                        control_id=control_id,
+                        control_name=control_name,
                         framework=fw_upper,
                         coverage_level=coverage,
-                        linked_story_ids=m_data.get("linked_story_ids", []),
-                        rationale=m_data.get("rationale", ""),
+                        linked_story_ids=linked_ids,
+                        rationale=m_data.get("rationale", m_data.get("description", "")),
                     )
                     all_mappings.append(mapping)
+                    framework_count += 1
 
-                print(f"Compliance: Mapped {len([m for m in all_mappings if m.framework == fw_upper])} {fw_upper} controls")
+                print(f"Compliance: Mapped {framework_count} {fw_upper} controls")
 
             except Exception as e:
                 state = log_warning(state, f"Compliance: Failed to map {fw_upper}: {e}")
+                print(f"Compliance ERROR for {fw_upper}: {e}")
 
         state["compliance_mappings"] = all_mappings
         print(f"Compliance: Total {len(all_mappings)} mappings across {len(hints)} frameworks")
